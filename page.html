@@ -1,0 +1,1725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Family Command Center</title>
+<style>
+@page {
+  size: A4 portrait;
+  margin: 14mm 12mm;
+}
+
+:root {
+  --accent: #2D8B72;
+  --accent-light: #E8F5F0;
+  --ink: #1A2E28;
+  --muted: #5A6B66;
+  --paper: #F8FAF8;
+  --rule: #D4E0DA;
+  --highlight: #FFF9E6;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  font-size: 10.5pt;
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--paper);
+  margin: 0;
+  padding: 0;
+}
+
+@media screen {
+  html { background: #d0d0d0; }
+  body { margin: 0; padding: 20px 0; }
+  body > section { width: 210mm; min-height: 297mm; margin: 0 auto 20px; background: #fff; box-shadow: 0 4px 24px rgba(0,0,0,0.18); box-sizing: border-box; overflow: hidden; }
+}
+
+/* Cover Section */
+.cover {
+  background: linear-gradient(135deg, #1A3A32 0%, #2D5A4A 50%, #1A3A32 100%);
+  color: #fff;
+  padding: 25mm 20mm;
+  min-height: 268mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+}
+
+.cover::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -30%;
+  width: 80%;
+  height: 150%;
+  background: radial-gradient(ellipse, rgba(45, 139, 114, 0.3) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.cover-badge {
+  background: var(--accent);
+  color: white;
+  padding: 6px 14px;
+  font-size: 9pt;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  border-radius: 3px;
+  width: fit-content;
+}
+
+.cover h1 {
+  font-size: 32pt;
+  font-weight: 700;
+  line-height: 1.15;
+  margin: 20px 0 15px;
+  letter-spacing: -0.5px;
+}
+
+.cover .subtitle {
+  font-size: 14pt;
+  line-height: 1.5;
+  opacity: 0.9;
+  max-width: 140mm;
+}
+
+.cover-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255,255,255,0.2);
+}
+
+.cover-info {
+  font-size: 9pt;
+  opacity: 0.7;
+  line-height: 1.6;
+}
+
+.cover-stats {
+  display: flex;
+  gap: 25px;
+}
+
+.stat {
+  text-align: center;
+}
+
+.stat .num {
+  font-size: 24pt;
+  font-weight: 700;
+  display: block;
+}
+
+.stat .lbl {
+  font-size: 8pt;
+  opacity: 0.7;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Page sections */
+.page {
+  padding: 20mm 18mm;
+  page-break-after: always;
+  position: relative;
+  min-height: 257mm;
+}
+
+.page:last-child {
+  page-break-after: auto;
+}
+
+/* Running header/footer */
+.running-header {
+  position: absolute;
+  top: 8mm;
+  left: 18mm;
+  right: 18mm;
+  height: 6mm;
+  font-size: 8pt;
+  color: var(--muted);
+  border-bottom: 0.5pt solid var(--rule);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.running-footer {
+  position: absolute;
+  bottom: 8mm;
+  left: 18mm;
+  right: 18mm;
+  height: 6mm;
+  font-size: 8pt;
+  color: var(--muted);
+  border-top: 0.5pt solid var(--rule);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Table of Contents */
+.toc {
+  padding-top: 5mm;
+}
+
+.toc h2 {
+  font-size: 18pt;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0 0 15px;
+  padding-bottom: 10px;
+  border-bottom: 2pt solid var(--accent);
+}
+
+.toc-list {
+  list-style: none;
+  padding: 0;
+  margin: 15px 0;
+}
+
+.toc-list li {
+  padding: 8px 0;
+  border-bottom: 0.5pt solid var(--rule);
+  display: flex;
+  justify-content: space-between;
+}
+
+.toc-list a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.toc-list .page-num {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Section Headers */
+.section-header {
+  margin-bottom: 15px;
+}
+
+.section-num {
+  font-size: 9pt;
+  color: var(--accent);
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+h2.section-title {
+  font-size: 20pt;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 5px 0 0;
+  line-height: 1.2;
+}
+
+.section-line {
+  height: 2pt;
+  background: var(--accent);
+  margin-top: 10px;
+  width: 50mm;
+}
+
+/* Content styles */
+.lead {
+  font-size: 11pt;
+  color: var(--muted);
+  margin: 10px 0 15px;
+  line-height: 1.6;
+}
+
+.content-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  margin: 15px 0;
+}
+
+.content-card {
+  background: var(--accent-light);
+  border-radius: 6px;
+  padding: 12px 15px;
+  border-left: 3pt solid var(--accent);
+}
+
+.content-card h4 {
+  font-size: 11pt;
+  font-weight: 600;
+  margin: 0 0 6px;
+  color: var(--ink);
+}
+
+.content-card p {
+  margin: 0;
+  font-size: 9.5pt;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* Checklists */
+.checklist {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0;
+}
+
+.checklist li {
+  padding: 8px 0 8px 25px;
+  position: relative;
+  border-bottom: 0.5pt solid var(--rule);
+  font-size: 10pt;
+}
+
+.checklist li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 10px;
+  width: 14px;
+  height: 14px;
+  border: 1.5pt solid var(--accent);
+  border-radius: 3px;
+}
+
+/* Template boxes */
+.template-box {
+  background: #fff;
+  border: 1pt solid var(--rule);
+  border-radius: 6px;
+  padding: 15px;
+  margin: 10px 0;
+}
+
+.template-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 0.5pt solid var(--rule);
+}
+
+.template-title {
+  font-size: 12pt;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.template-badge {
+  background: var(--accent);
+  color: white;
+  padding: 3px 10px;
+  font-size: 8pt;
+  border-radius: 10px;
+}
+
+.template-field {
+  margin: 8px 0;
+}
+
+.template-label {
+  font-size: 9pt;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+
+.template-input {
+  border: 0.5pt dashed var(--rule);
+  padding: 8px;
+  min-height: 20mm;
+  background: #FAFAFA;
+  border-radius: 4px;
+}
+
+.template-input-row {
+  border: 0.5pt dashed var(--rule);
+  padding: 6px 8px;
+  margin: 4px 0;
+  background: #FAFAFA;
+  border-radius: 4px;
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Tables */
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9.5pt;
+  margin: 10px 0;
+}
+
+table.data-table th {
+  background: var(--accent);
+  color: white;
+  padding: 8px 10px;
+  text-align: left;
+  font-weight: 600;
+}
+
+table.data-table td {
+  padding: 7px 10px;
+  border-bottom: 0.5pt solid var(--rule);
+}
+
+table.data-table tr:nth-child(even) {
+  background: var(--accent-light);
+}
+
+table.data-table tr:last-child td {
+  border-bottom: none;
+}
+
+/* Callouts */
+.callout {
+  background: var(--highlight);
+  border-left: 3pt solid #E8A020;
+  padding: 12px 15px;
+  margin: 12px 0;
+  border-radius: 0 6px 6px 0;
+}
+
+.callout-label {
+  font-size: 9pt;
+  font-weight: 600;
+  color: #B87800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+
+.callout p {
+  margin: 0;
+  font-size: 10pt;
+  line-height: 1.5;
+}
+
+/* AI Prompt boxes */
+.ai-prompt {
+  background: #1A2E28;
+  color: #E8F5F0;
+  border-radius: 8px;
+  padding: 15px;
+  margin: 12px 0;
+  font-family: "SF Mono", Monaco, Consolas, monospace;
+  font-size: 9.5pt;
+  line-height: 1.6;
+}
+
+.ai-prompt-label {
+  font-size: 8pt;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.ai-prompt code {
+  background: rgba(255,255,255,0.1);
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+/* Grid layouts for features */
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin: 15px 0;
+}
+
+.feature-item {
+  background: #fff;
+  border: 1pt solid var(--rule);
+  border-radius: 6px;
+  padding: 12px;
+  display: flex;
+  gap: 10px;
+}
+
+.feature-icon {
+  width: 28px;
+  height: 28px;
+  background: var(--accent);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 14pt;
+  flex-shrink: 0;
+}
+
+.feature-content h4 {
+  font-size: 10.5pt;
+  font-weight: 600;
+  margin: 0 0 3px;
+  color: var(--ink);
+}
+
+.feature-content p {
+  font-size: 9pt;
+  color: var(--muted);
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* Conclusion section */
+.conclusion {
+  background: #1A2E28;
+  color: #fff;
+  padding: 20px 25px;
+  border-radius: 8px;
+  margin: 15px 0;
+}
+
+.conclusion h3 {
+  font-size: 14pt;
+  margin: 0 0 8px;
+  color: var(--accent);
+}
+
+.conclusion p {
+  margin: 0;
+  opacity: 0.9;
+  line-height: 1.6;
+}
+
+/* Appendix styles */
+.appendix-table {
+  font-size: 9pt;
+}
+
+.appendix-table td:first-child {
+  font-weight: 600;
+  width: 35%;
+  background: var(--accent-light);
+  padding: 8px 10px;
+}
+
+/* Badge variants */
+.badge-essential {
+  background: var(--accent);
+  color: white;
+}
+
+.badge-premium {
+  background: #7C3AED;
+  color: white;
+}
+
+/* Two-column layout */
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+/* Full width */
+.full-width {
+  width: 100%;
+}
+
+/* Page numbers */
+.page-num {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+/* Bold text */
+.bold {
+  font-weight: 600;
+}
+
+/* Muted text */
+.muted {
+  color: var(--muted);
+}
+
+/* Small text */
+.sm {
+  font-size: 9pt;
+}
+
+/* Spacing */
+.mt-10 { margin-top: 10px; }
+.mt-15 { margin-top: 15px; }
+.mb-10 { margin-bottom: 10px; }
+.mb-15 { margin-bottom: 15px; }
+</style>
+</head>
+<body>
+
+<!-- COVER PAGE -->
+<section class="cover page" style="padding: 25mm 20mm;">
+  <div>
+    <span class="cover-badge">Digital Product</span>
+    <h1>AI Family<br>Command Center</h1>
+    <p class="subtitle">Organize Meals, Bills, Schedules, Chores, School Notes, and Appointments With AI-Powered Templates</p>
+  </div>
+  <div class="cover-meta">
+    <div class="cover-stats">
+      <div class="stat">
+        <span class="num">10</span>
+        <span class="lbl">Planners</span>
+      </div>
+      <div class="stat">
+        <span class="num">50+</span>
+        <span class="lbl">Templates</span>
+      </div>
+      <div class="stat">
+        <span class="num">AI</span>
+        <span class="lbl">Prompts</span>
+      </div>
+    </div>
+    <div class="cover-info">
+      Complete Household Organization System<br>
+      Printable &amp; Digital Formats Included
+    </div>
+  </div>
+</section>
+
+<!-- TABLE OF CONTENTS -->
+<section class="page">
+  <div class="running-header">
+    <span>AI Family Command Center</span>
+    <span>Table of Contents</span>
+  </div>
+
+  <div class="toc">
+    <h2>What's Inside</h2>
+    <ul class="toc-list">
+      <li><a href="#weekly-planning">Weekly Family Planning</a><span class="page-num">3</span></li>
+      <li><a href="#meal-planning">Meal Planning Workflow</a><span class="page-num">4-5</span></li>
+      <li><a href="#grocery-list">Grocery List Generator</a><span class="page-num">6</span></li>
+      <li><a href="#bill-tracker">Bill Reminder Tracker</a><span class="page-num">7</span></li>
+      <li><a href="#chore-chart">Chore Chart System</a><span class="page-num">8-9</span></li>
+      <li><a href="#school-notes">School Note Summary</a><span class="page-num">10</span></li>
+      <li><a href="#appointments">Appointment Tracker</a><span class="page-num">11</span></li>
+      <li><a href="#calendar">Family Calendar Review</a><span class="page-num">12</span></li>
+      <li><a href="#emergency">Emergency Contact Sheet</a><span class="page-num">13</span></li>
+      <li><a href="#sunday-reset">Sunday Reset Routine</a><span class="page-num">14-15</span></li>
+    </ul>
+  </div>
+
+  <div class="callout mt-15">
+    <div class="callout-label">How to Use This Book</div>
+    <p>Each section includes both ready-to-use templates and AI prompts you can paste into ChatGPT, Claude, or Gemini to generate personalized content. Print what you need, fill in the blanks, and watch your household run smoother.</p>
+  </div>
+</section>
+
+<!-- WEEKLY FAMILY PLANNING -->
+<section class="page" id="weekly-planning">
+  <div class="running-header">
+    <span>AI Family Command Center</span>
+    <span>Weekly Family Planning</span>
+  </div>
+
+  <div class="section-header">
+    <span class="section-num">Section 01</span>
+    <h2 class="section-title">Weekly Family Planning</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <p class="lead">The foundation of an organized home starts with a clear weekly view. Use this section to map out everyone's activities, meals, and priorities for the week ahead.</p>
+
+  <div class="features-grid">
+    <div class="feature-item">
+      <div class="feature-icon">&#x1F4C5;</div>
+      <div class="feature-content">
+        <h4>Week-at-a-Glance</h4>
+        <p>Visual overview of all family members' schedules</p>
+      </div>
+    </div>
+    <div class="feature-item">
+      <div class="feature-icon">&#x1F4AA;</div>
+      <div class="feature-content">
+        <h4>Priority Setting</h4>
+        <p>Identify top 3 priorities for the week</p>
+      </div>
+    </div>
+    <div class="feature-item">
+      <div class="feature-icon">&#x1F4BC;</div>
+      <div class="feature-content">
+        <h4>Work/Life Balance</h4>
+        <p>Balance work commitments with family time</p>
+      </div>
+    </div>
+    <div class="feature-item">
+      <div class="feature-icon">&#x2728;</div>
+      <div class="feature-content">
+        <h4>AI Assistance</h4>
+        <p>Get personalized suggestions from AI</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="template-box">
+    <div class="template-header">
+      <span class="template-title">Weekly Planning Template</span>
+      <span class="template-badge">Printable</span>
+    </div>
+
+    <table class="data-table">
+      <tr>
+        <th>Day</th>
+        <th>Morning Routine</th>
+        <th>After School/Work</th>
+        <th>Evening</th>
+        <th>Notes</th>
+      </tr>
+      <tr><td>Monday</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>Tuesday</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>Wednesday</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>Thursday</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>Friday</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>Saturday</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>Sunday</td><td></td><td></td><td></td><td></td></tr>
+    </table>
+  </div>
+
+  <div class="ai-prompt">
+    <span class="ai-prompt-label">AI Planning Prompt</span>
+    I'm planning a week for our family of [NUMBER] with the following commitments:
+    - Parent 1: [WORK SCHEDULE]
+    - Parent 2: [WORK SCHEDULE]
+    - Kids: [AGES AND ACTIVITIES]
+
+    Please create a balanced weekly schedule that:
+    1. Ensures everyone has breakfast together at least 3 times
+    2. Includes 30 minutes of family time each evening
+    3. Accounts for [SPECIFIC COMMITMENTS]
+    4. Builds in buffer time for unexpected events
+
+    Format as a simple weekly grid with time blocks.
+  </div>
+
+  <div class="running-footer">
+    <span>AI Family Command Center</span>
+    <span>3</span>
+  </div>
+</section>
+
+<!-- MEAL PLANNING WORKFLOW -->
+<section class="page" id="meal-planning">
+  <div class="running-header">
+    <span>AI Family Command Center</span>
+    <span>Meal Planning Workflow</span>
+  </div>
+
+  <div class="section-header">
+    <span class="section-num">Section 02</span>
+    <h2 class="section-title">Meal Planning Workflow</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <p class="lead">End the daily "What's for dinner?" stress. This section provides a complete system for planning, shopping, and executing meals your whole family will love.</p>
+
+  <div class="two-col">
+    <div>
+      <h3 style="font-size: 12pt; margin: 0 0 10px;">Weekly Meal Calendar</h3>
+      <div class="template-box">
+        <div class="template-field">
+          <div class="template-label">WEEK OF: ____________________</div>
+        </div>
+
+        <div class="template-input-row"><span>Monday</span><span>_____________</span></div>
+        <div class="template-input-row"><span>Tuesday</span><span>_____________</span></div>
+        <div class="template-input-row"><span>Wednesday</span><span>_____________</span></div>
+        <div class="template-input-row"><span>Thursday</span><span>_____________</span></div>
+        <div class="template-input-row"><span>Friday</span><span>_____________</span></div>
+        <div class="template-input-row"><span>Saturday</span><span>_____________</span></div>
+        <div class="template-input-row"><span>Sunday</span><span>_____________</span></div>
+
+        <div class="template-field mt-10">
+          <div class="template-label">Leftover Plan (Use these nights):</div>
+        </div>
+        <div class="template-input" style="min-height: 25mm;"></div>
+      </div>
+    </div>
+
+    <div>
+      <h3 style="font-size: 12pt; margin: 0 0 10px;">Family Favorites Rotation</h3>
+      <div class="template-box">
+        <ul class="checklist">
+          <li>Spaghetti Night (Every other week)</li>
+          <li>Taco Tuesday</li>
+          <li>Pizza Night (Friday)</li>
+          <li>Slow Cooker Sunday</li>
+          <li>Breakfast for Dinner (Monthly)</li>
+        </ul>
+
+        <div class="template-field mt-10">
+          <div class="template-label">Your Family's Rotation:</div>
+        </div>
+        <div class="template-input" style="min-height: 40mm;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ai-prompt mt-15">
+    <span class="ai-prompt-label">AI Meal Planner Prompt</span>
+    Create a week's worth of healthy meals for a family with [DIETARY RESTRICTIONS].
+    I need [NUMBER] dinners that can be made in under 30 minutes, [NUMBER] that use slow cooker,
+    and [NUMBER] that are budget-friendly (under $[AMOUNT] per meal).
+
+    Include:
+    - 2 sheets-pan dinners
+    - 1 pasta dish kids love
+    - 1 "adults only" option
+    - 1 theme night (Taco Tuesday, Pizza Night, etc.)
+
+    For each meal, provide:
+    1. Main dish + 2 sides
+    2. Prep time and cook time
+    3. Budget estimate
+    4. One adaption for picky eaters
+  </div>
+
+  <div class="callout">
+    <div class="callout-label">Pro Tip</div>
+    <p>Double recipes on Sundays and Wednesdays to have built-in leftovers for busy nights. Label containers clearly and keep them at the front of the fridge!</p>
+  </div>
+
+  <div class="running-footer">
+    <span>AI Family Command Center</span>
+    <span>4</span>
+  </div>
+</section>
+
+<!-- MEAL PLANNING CONTINUED -->
+<section class="page" id="meal-planning-2">
+  <div class="running-header">
+    <span>AI Family Command Center</span>
+    <span>Meal Planning - Recipes & Templates</span>
+  </div>
+
+  <h3 style="font-size: 13pt; margin: 0 0 10px;">Recipe Quick-Reference Cards</h3>
+  <p class="muted sm mb-10">Keep these cards in your kitchen for fast meal assembly.</p>
+
+  <div class="content-grid">
+    <div class="content-card">
+      <h4>5-Ingredient Wonders</h4>
+      <p>Quick meals when you're short on time or ingredients.</p>
+      <ul class="checklist sm">
+        <li>Chicken + rice + frozen veggies</li>
+        <li>Quesadillas + guacamole</li>
+        <li>Pasta + jar sauce + frozen meatballs</li>
+        <li>Tacos + pre-shredded cheese</li>
+      </ul>
+    </div>
+    <div class="content-card">
+      <h4>One-Pan Meals</h4>
+      <p>Minimal cleanup, maximum flavor.</p>
+      <ul class="checklist sm">
+        <li>Sheet pan chicken fajitas</li>
+        <li>One-pan pasta primavera</li>
+        <li>Sausage and veggie bake</li>
+        <li>Stir-fry with pre-cut veggies</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 style="font-size: 13pt; margin: 15px 0 10px;">30-Minute Meal Speed Planner</h3>
+
+  <table class="data-table">
+    <tr>
+      <th>Day</th>
+      <th>Meal Plan</th>
+      <th>Side 1</th>
+      <th>Side 2</th>
+      <th>Drink</th>
+    </tr>
+    <tr><td>Mon</td><td><div class="template-input" style="min-height: 10mm; margin: 3px 0;"></div></td><td></td><td></td><td></td></tr>
+    <tr><td>Tue</td><td><div class="template-input" style="min-height: 10mm; margin: 3px 0;"></div></td><td></td><td></td><td></td></tr>
+    <tr><td>Wed</td><td><div class="template-input" style="min-height: 10mm; margin: 3px 0;"></div></td><td></td><td></td><td></td></tr>
+    <tr><td>Thu</td><td><div class="template-input" style="min-height: 10mm; margin: 3px 0;"></div></td><td></td><td></td><td></td></tr>
+    <tr><td>Fri</td><td><div class="template-input" style="min-height: 10mm; margin: 3px 0;"></div></td><td></td><td></td><td></td></tr>
+    <tr><td>Sat</td><td><div class="template-input" style="min-height: 10mm; margin: 3px 0;"></div></td><td></td><td></td><td></td></tr>
+    <tr><td>Sun</td><td><div class="template-input" style="min-height: 10mm; margin: 3px 0;"></div></td><td></td><td></td><td></td></tr>
+  </table>
+
+  <div class="conclusion">
+    <h3>Meal Prep Success Formula</h3>
+    <p>Sunday: Plan + Shop + Prep basics | Wed: Quick prep for 2nd half of week | Keep backup frozen meals for emergencies. When in doubt, defaults beat takeout every time.</p>
+  </div>
+
+  <div class="running-footer">
+    <span>AI Family Command Center</span>
+    <span>5</span>
+  </div>
+</section>
+
+<!-- GROCERY LIST GENERATOR -->
+<section class="page" id="grocery-list">
+  <div class="running-header">
+    <span>AI Family Command Center</span>
+    <span>Grocery List Generator</span>
+  </div>
+
+  <div class="section-header">
+    <span class="section-num">Section 03</span>
+    <h2 class="section-title">Grocery List Generator</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <p class="lead">Stop wandering the aisles. This AI-powered system generates smart, organized grocery lists organized by store section for faster, cheaper shopping.</p>
+
+  <div class="two-col">
+    <div>
+      <h3 style="font-size: 12pt; margin: 0 0 10px;">Store Section Breakdown</h3>
+      <div class="template-box">
+        <div class="content-card" style="margin-bottom: 8px;">
+          <h4>Produce</h4>
+          <p>Fresh fruits, vegetables, herbs, salad greens</p>
+        </div>
+        <div class="content-card" style="margin-bottom: 8px;">
+          <h4>Dairy & Eggs</h4>
+          <p>Milk, cheese, yogurt, butter, eggs</p>
+        </div>
+        <div class="content-card" style="margin-bottom: 8px;">
+          <h4>Meat & Seafood</h4>
+          <p>Chicken, beef, fish, deli meats</p>
+        </div>
+        <div class="content-card" style="margin-bottom: 8px;">
+          <h4>Pantry</h4>
+          <p>Rice, pasta, canned goods, oils, spices</p>
+        </div>
+        <div class="content-card" style="margin-bottom: 8px;">
+          <h4>Frozen</h4>
+          <p>Frozen veggies, fruits, prepared items</p>
+        </div>
+        <div class="content-card">
+          <h4>Bakery & Other</h4>
+          <p>Bread, snacks, beverages, household items</p>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <h3 style="font-size: 12pt; margin: 0 0 10px;">Weekly Shopping List</h3>
+      <div class="template-box">
+        <div class="template-field">
+          <div class="template-label">BUDGET: $_________ | STORE: _______________</div>
+        </div>
+
+        <div class="template-label" style="margin-top: 10px;">Produce</div>
+        <div class="template-input" style="min-height: 20mm;"></div>
+
+        <div class="template-label" style="margin-top: 8px;">Dairy & Eggs</div>
+        <div class="template-input" style="min-height: 15mm;"></div>
+
+        <div class="template-label" style="margin-top: 8px;">Meat & Seafood</div>
+        <div class="template-input" style="min-height: 15mm;"></div>
+
+        <div class="template-label" style="margin-top: 8px;">Pantry</div>
+        <div class="template-input" style="min-height: 15mm;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ai-prompt mt-15">
+    <span class="ai-prompt-label">AI Grocery List Generator</span>
+    Generate a week's grocery list for [NUMBER] people with the following meal plan:
+    [INSERT YOUR WEEK'S MEAL PLAN HERE]
+
+    Organize by store section (Produce, Dairy, Meat, Pantry, Frozen, Other).
+    Include quantities based on standard portions.
+    Keep total budget around $[AMOUNT].
+    Flag any items that could be purchased in bulk to save money.
+  </div>
+
+  <div class="running-footer">
+    <span>AI Family Command Center</span>
+    <span>6</span>
+  </div>
+</section>
+
+<!-- BILL REMINDER TRACKER -->
+<section class="page" id="bill-tracker">
+  <div class="running-header">
+    <span>AI Family Command Center</span>
+    <span>Bill Reminder Tracker</span>
+  </div>
+
+  <div class="section-header">
+    <span class="section-num">Section 04</span>
+    <h2 class="section-title">Bill Reminder Tracker</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <p class="lead">Never miss a payment again. This tracker keeps all your bills organized with due dates, amounts, and auto-pay options at a glance.</p>
+
+  <div class="template-box mb-15">
+    <div class="template-header">
+      <span class="template-title">Monthly Bill Calendar</span>
+      <span class="template-badge">Month: ____________</span>
+    </div>
+
+    <table class="data-table">
+      <tr>
+        <th>Bill Name</th>
+        <th>Due Date</th>
+        <th>Amount</th>
+        <th>Auto-Pay?</th>
+        <th>Status</th>
+        <th>Notes</th>
+      </tr>
+      <tr><td>Mortgage/Rent</td><td></td><td>$</td><td><input type="checkbox"></td><td></td><td></td></tr>
+      <tr><td>Electric</td><td></td><td>$</td><td><input type="checkbox"></td><td></td><td></td></tr>
+      <tr><td>Gas/Heat</td><td></td><td>$</td><td><input type="checkbox"></td><td></td><td></td></tr>
+      <tr><td>Water</td><td></td><td>$</td><td><input type="checkbox"></td><td></td><td></td></tr>
+      <tr><td>Internet</td><td></td><td>$</td><td><input type="checkbox"></td><td></td><td></td></tr>
+      <tr><td>Phone</td><td></td><td>$</td><td><input type="checkbox"></td><td></td><td></td></tr>
+      <tr><td>Insurance - Auto</td><td></td><td>$</td><td><input type="checkbox"></td><td></td><td></td></tr>
+      <tr><td>Insurance - Health</td><td></td><td>$</td><td><input type="checkbox"></td><td></td><td></td></tr>
+      <tr><td>Insurance - Life</td><td></td><td>$</td><td><input type="checkbox"></td><td></td><td></td></tr>
+      <tr><td>Subscriptions</td><td></td><td>$</td><td><input type="checkbox"></td><td></td><td></td></tr>
+      <tr><td>Childcare</td><td></td><td>$</td><td><input type="checkbox"></td><td></td><td></td></tr>
+      <tr><td>Other</td><td></td><td>$</td><td><input type="checkbox"></td><td></td><td></td></tr>
+    </table>
+
+    <div style="margin-top: 10px; padding-top: 10px; border-top: 1pt solid var(--rule); display: flex; justify-content: space-between;">
+      <span class="bold">TOTAL MONTHLY BILLS:</span>
+      <span class="bold">$________________</span>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="callout">
+      <div class="callout-label">Budget Tip</div>
+      <p>Set up auto-pay for fixed bills to avoid late fees. Schedule them for 2-3 days AFTER the due date to ensure funds are available.</p>
+    </div>
+
+    <div class="content-card">
+      <h4>Payment Tracking</h4>
+      <p>Create a separate savings account for bills. Each month, transfer your total bill amount there so you're never caught off guard by large quarterly or annual payments.</p>
+    </div>
+  </div>
+
+  <div class="ai-prompt mt-15">
+    <span class="ai-prompt-label">AI Budget Advisor</span>
+    I have the following monthly expenses: [LIST BILLS AND AMOUNTS].
+    My total monthly income is $[AMOUNT].
+    Help me identify:
+    1. Which bills could be reduced or eliminated
+    2. Ways to negotiate better rates on recurring services
+    3. A payment schedule that smooths out cash flow
+    4. Any subscriptions worth consolidating
+  </div>
+
+  <div class="running-footer">
+    <span>AI Family Command Center</span>
+    <span>7</span>
+  </div>
+</section>
+
+<!-- CHORE CHART SYSTEM -->
+<section class="page" id="chore-chart">
+  <div class="running-header">
+    <span>AI Family Command Center</span>
+    <span>Chore Chart System</span>
+  </div>
+
+  <div class="section-header">
+    <span class="section-num">Section 05</span>
+    <h2 class="section-title">Chore Chart System</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <p class="lead">Age-appropriate chores teach responsibility and lighten your load. This system makes assigning and tracking household tasks easy for the whole family.</p>
+
+  <h3 style="font-size: 12pt; margin: 0 0 10px;">Age-Appropriate Chore Guide</h3>
+
+  <div class="content-grid mb-15">
+    <div class="content-card">
+      <h4>Ages 2-4</h4>
+      <ul class="checklist sm">
+        <li>Put toys in basket</li>
+        <li>Help feed pets</li>
+        <li>Throw away trash</li>
+        <li>Match socks</li>
+        <li>Water plants</li>
+      </ul>
+    </div>
+    <div class="content-card">
+      <h4>Ages 5-7</h4>
+      <ul class="checklist sm">
+        <li>Make bed</li>
+        <li>Set table</li>
+        <li>Fold small towels</li>
+        <li>Put away groceries</li>
+        <li>Brush pet</li>
+      </ul>
+    </div>
+    <div class="content-card">
+      <h4>Ages 8-10</h4>
+      <ul class="checklist sm">
+        <li>Vacuum floors</li>
+        <li>Load dishwasher</li>
+        <li>Take out trash</li>
+        <li>Fold laundry</li>
+        <li>Rake leaves</li>
+      </ul>
+    </div>
+    <div class="content-card">
+      <h4>Ages 11+</h4>
+      <ul class="checklist sm">
+        <li>Do laundry</li>
+        <li>Cook simple meals</li>
+        <li>Mow lawn</li>
+        <li>Deep clean bathroom</li>
+        <li>Babysit younger siblings</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 style="font-size: 12pt; margin: 0 0 10px;">Weekly Chore Rotation Chart</h3>
+
+  <div class="template-box">
+    <table class="data-table">
+      <tr>
+        <th>Chore</th>
+        <th>Monday</th>
+        <th>Tuesday</th>
+        <th>Wednesday</th>
+        <th>Thursday</th>
+        <th>Friday</th>
+        <th>Weekend</th>
+      </tr>
+      <tr><td>Dishes</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>Vacuum</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>Bathroom</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>Laundry</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>Yard Work</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>Pet Care</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>Trash</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    </table>
+    <p class="sm muted mt-10">Use stickers, checks, or stamps to mark completion. Reward streaks with small privileges!</p>
+  </div>
+
+  <div class="running-footer">
+    <span>AI Family Command Center</span>
+    <span>8</span>
+  </div>
+</section>
+
+<!-- CHORE CHART CONTINUED -->
+<section class="page" id="chore-chart-2">
+  <div class="running-header">
+    <span>AI Family Command Center</span>
+    <span>Chore Chart - Rewards & Systems</span>
+  </div>
+
+  <h3 style="font-size: 12pt; margin: 0 0 10px;">Chore Reward System</h3>
+
+  <div class="two-col mb-15">
+    <div class="template-box">
+      <div class="template-header">
+        <span class="template-title">Point Tracker</span>
+      </div>
+      <div class="template-input" style="min-height: 50mm;">
+        <div style="display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1pt solid var(--rule);">
+          <span>Task</span><span>Points</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 0.5pt dashed var(--rule);">
+          <span>Make bed daily</span><span>5</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 0.5pt dashed var(--rule);">
+          <span>Load/unload dishwasher</span><span>10</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 0.5pt dashed var(--rule);">
+          <span>Vacuum living areas</span><span>15</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 0.5pt dashed var(--rule);">
+          <span>Help with laundry</span><span>10</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 5px 0;">
+          <span>Take out all trash</span><span>10</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="template-box">
+      <div class="template-header">
+        <span class="template-title">Reward Menu</span>
+      </div>
+      <div class="template-input" style="min-height: 50mm;">
+        <div style="padding: 5px 0; border-bottom: 1pt solid var(--rule); font-weight: 600;">Points needed - Reward</div>
+        <div style="padding: 4px 0;">50 - Choose dinner</div>
+        <div style="padding: 4px 0;">100 - Extra screen time (30 min)</div>
+        <div style="padding: 4px 0;">150 - Stay up 30 min late</div>
+        <div style="padding: 4px 0;">200 - Movie night choice</div>
+        <div style="padding: 4px 0;">300 - Special outing</div>
+        <div style="padding: 4px 0;">500 - Major gift/reward</div>
+        <div style="padding: 8px 0; font-size: 9pt; color: var(--muted);">Adjust point values based on your family's needs.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ai-prompt">
+    <span class="ai-prompt-label">AI Chore System Designer</span>
+    Help me create a chore system for my family:
+    - Number of children: [AGES]
+    - Time available for chores: [AMOUNT]
+    - Current pain points: [DESCRIBE]
+    - Reward style preference: [MOTIVATIONAL APPROACH]
+
+    Design:
+    1. Age-appropriate task assignments
+    2. A fair rotation system
+    3. Non-material reward ideas
+    4. How to handle resistance
+  </div>
+
+  <div class="callout mt-15">
+    <div class="callout-label">Family Agreement</div>
+    <p>Post this chart where everyone can see it. At family meeting time, review the chart, celebrate completions, and adjust as needed. When kids help design the system, they're more likely to follow it!</p>
+  </div>
+
+  <div class="running-footer">
+    <span>AI Family Command Center</span>
+    <span>9</span>
+  </div>
+</section>
+
+<!-- SCHOOL NOTE SUMMARY -->
+<section class="page" id="school-notes">
+  <div class="running-header">
+    <span>AI Family Command Center</span>
+    <span>School Note Summary</span>
+  </div>
+
+  <div class="section-header">
+    <span class="section-num">Section 06</span>
+    <h2 class="section-title">School Note Summary</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <p class="lead">Stay connected to your children's education without daily backpack excavations. This section transforms school communications into actionable summaries.</p>
+
+  <div class="two-col mb-15">
+    <div>
+      <h3 style="font-size: 12pt; margin: 0 0 10px;">Weekly School Scan</h3>
+      <div class="template-box">
+        <div class="template-label">Week of: _____________</div>
+
+        <table class="data-table" style="margin-top: 10px;">
+          <tr><th>Child</th><th>Backpack Check</th><th>Important Papers</th></tr>
+          <tr><td>________________</td><td><input type="checkbox"> Done</td><td></td></tr>
+          <tr><td>________________</td><td><input type="checkbox"> Done</td><td></td></tr>
+          <tr><td>________________</td><td><input type="checkbox"> Done</td><td></td></tr>
+        </table>
+
+        <div class="template-field mt-10">
+          <div class="template-label">Papers Filed This Week:</div>
+          <div class="template-input" style="min-height: 25mm;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <h3 style="font-size: 12pt; margin: 0 0 10px;">Teacher Communication Log</h3>
+      <div class="template-box">
+        <table class="data-table">
+          <tr><th>Date</th><th>Teacher</th><th>Topic</th><th>Action</th></tr>
+          <tr><td></td><td></td><td></td><td></td></tr>
+          <tr><td></td><td></td><td></td><td></td></tr>
+          <tr><td></td><td></td><td></td><td></td></tr>
+          <tr><td></td><td></td><td></td><td></td></tr>
+          <tr><td></td><td></td><td></td><td></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <h3 style="font-size: 12pt; margin: 0 0 10px;">Academic Tracking Dashboard</h3>
+
+  <div class="template-box mb-15">
+    <table class="data-table">
+      <tr>
+        <th>Subject</th>
+        <th>Current Grade</th>
+        <th>Recent Work</th>
+        <th>Areas to Improve</th>
+        <th>Support Needed</th>
+      </tr>
+      <tr><td>Math</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>Reading</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>Writing</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>Science</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>Social Studies</td><td></td><td></td><td></td><td></td></tr>
+    </table>
+  </div>
+
+  <div class="ai-prompt">
+    <span class="ai-prompt-label">AI Parent-Teacher Conference Prep</span>
+    I have a parent-teacher conference coming up for my child in [GRADE/AGE].
+    Their recent report card shows: [INSERT GRADES]
+    Their teacher mentioned: [ANY PRIOR CONCERNS]
+
+    Help me prepare:
+    1. Three most important questions to ask
+    2. How to advocate for my child effectively
+    3. What to bring (samples of work, questions, etc.)
+    4. How to follow up after the meeting
+  </div>
+
+  <div class="running-footer">
+    <span>AI Family Command Center</span>
+    <span>10</span>
+  </div>
+</section>
+
+<!-- APPOINTMENT TRACKER -->
+<section class="page" id="appointments">
+  <div class="running-header">
+    <span>AI Family Command Center</span>
+    <span>Appointment Tracker</span>
+  </div>
+
+  <div class="section-header">
+    <span class="section-num">Section 07</span>
+    <h2 class="section-title">Appointment Tracker</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <p class="lead">Manage medical, dental, veterinary, and all other appointments in one place. Never double-book or miss an important visit again.</p>
+
+  <div class="template-box mb-15">
+    <div class="template-header">
+      <span class="template-title">Upcoming Appointments</span>
+      <span class="template-badge">Next 90 Days</span>
+    </div>
+
+    <table class="data-table">
+      <tr>
+        <th>Date</th>
+        <th>Time</th>
+        <th>Who</th>
+        <th>Type</th>
+        <th>Provider/Location</th>
+        <th>Prep Needed</th>
+        <th>Status</th>
+      </tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    </table>
+  </div>
+
+  <div class="content-grid mb-15">
+    <div class="content-card">
+      <h4>Appointment Types to Track</h4>
+      <ul class="checklist sm">
+        <li>Annual physicals</li>
+        <li>Dental cleanings (every 6 mo)</li>
+        <li>Eye exams</li>
+        <li>Vaccinations</li>
+        <li>Specialist visits</li>
+        <li>Therapy sessions</li>
+      </ul>
+    </div>
+    <div class="content-card">
+      <h4>Pet & Family Care</h4>
+      <ul class="checklist sm">
+        <li>Veterinary checkups</li>
+        <li>Pet vaccinations</li>
+        <li>Grooming appointments</li>
+        <li>Car maintenance</li>
+        <li>Home services</li>
+        <li>Renewal deadlines</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 style="font-size: 12pt; margin: 0 0 10px;">Appointment Prep Checklist</h3>
+
+  <div class="template-box">
+    <div class="template-label">Before each appointment, verify:</div>
+    <ul class="checklist">
+      <li>Confirm date/time 24 hours before</li>
+      <li>Check insurance coverage and referrals</li>
+      <li>Bring insurance cards and ID</li>
+      <li>Prepare list of questions or concerns</li>
+      <li>Bring any required paperwork or forms</li>
+      <li>Note address and parking information</li>
+      <li>Schedule childcare for other kids if needed</li>
+      <li>Request medical records if switching providers</li>
+    </ul>
+  </div>
+
+  <div class="ai-prompt mt-15">
+    <span class="ai-prompt-label">AI Appointment Scheduler</span>
+    I need to schedule appointments for my family of [NUMBER] people.
+    We need: [LIST REQUIRED APPOINTMENTS]
+    Insurance: [TYPE]
+    Available: [GENERAL AVAILABILITY]
+
+    Create a scheduling plan that:
+    1. Groups appointments by provider/location when possible
+    2. Accounts for required wait times between related appointments
+    3. Suggests optimal times based on your availability
+    4. Includes reminder dates
+  </div>
+
+  <div class="running-footer">
+    <span>AI Family Command Center</span>
+    <span>11</span>
+  </div>
+</section>
+
+<!-- FAMILY CALENDAR REVIEW -->
+<section class="page" id="calendar">
+  <div class="running-header">
+    <span>AI Family Command Center</span>
+    <span>Family Calendar Review</span>
+  </div>
+
+  <div class="section-header">
+    <span class="section-num">Section 08</span>
+    <h2 class="section-title">Family Calendar Review</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <p class="lead">Weekly calendar reviews keep everyone on the same page. Use this checklist to ensure nothing falls through the cracks.</p>
+
+  <div class="callout mb-15">
+    <div class="callout-label">Best Practice</div>
+    <p>Schedule your family calendar review on Sunday evening or Monday morning. Keep it brief (15-20 minutes) and stick to the same time each week.</p>
+  </div>
+
+  <h3 style="font-size: 12pt; margin: 0 0 10px;">Weekly Review Checklist</h3>
+
+  <div class="template-box">
+    <table class="data-table">
+      <tr>
+        <th style="width: 40%;">Review Item</th>
+        <th>Notes</th>
+        <th style="width: 80px;">Done</th>
+      </tr>
+      <tr><td class="bold">School calendar checked?</td><td></td><td><input type="checkbox"></td></tr>
+      <tr><td class="bold">Work schedules confirmed?</td><td></td><td><input type="checkbox"></td></tr>
+      <tr><td class="bold">Activities & sports reviewed?</td><td></td><td><input type="checkbox"></td></tr>
+      <tr><td class="bold">Appointments noted?</td><td></td><td><input type="checkbox"></td></tr>
+      <tr><td class="bold">Meal plan confirmed?</td><td></td><td><input type="checkbox"></td></tr>
+      <tr><td class="bold">Groceries purchased?</td><td></td><td><input type="checkbox"></td></tr>
+      <tr><td class="bold">Carpool arranged?</td><td></td><td><input type="checkbox"></td></tr>
+      <tr><td class="bold">Homework/projects checked?</td><td></td><td><input type="checkbox"></td></tr>
+      <tr><td class="bold">Chores reassigned?</td><td></td><td><input type="checkbox"></td></tr>
+      <tr><td class="bold">Travel/trips planned?</td><td></td><td><input type="checkbox"></td></tr>
+    </table>
+  </div>
+
+  <h3 style="font-size: 12pt; margin: 15px 0 10px;">Monthly Big-Picture View</h3>
+
+  <div class="template-box">
+    <div class="template-label">MONTH: _____________</div>
+
+    <table class="data-table" style="margin-top: 10px;">
+      <tr>
+        <th>Week</th>
+        <th>Key Events</th>
+        <th>Deadlines</th>
+        <th>Prep Needed</th>
+      </tr>
+      <tr><td>Week 1</td><td></td><td></td><td></td></tr>
+      <tr><td>Week 2</td><td></td><td></td><td></td></tr>
+      <tr><td>Week 3</td><td></td><td></td><td></td></tr>
+      <tr><td>Week 4</td><td></td><td></td><td></td></tr>
+      <tr><td>Week 5</td><td></td><td></td><td></td></tr>
+    </table>
+  </div>
+
+  <div class="ai-prompt mt-15">
+    <span class="ai-prompt-label">AI Conflict Checker</span>
+    Here's our family's schedule for next week:
+    - Parent 1: [WORK HOURS]
+    - Parent 2: [WORK HOURS]
+    - Child 1: [ACTIVITIES]
+    - Child 2: [ACTIVITIES]
+    - Shared commitments: [ANYTHING ELSE]
+
+    Identify potential conflicts and suggest solutions. Also flag any "quality time" gaps where we could have family moments.
+  </div>
+
+  <div class="running-footer">
+    <span>AI Family Command Center</span>
+    <span>12</span>
+  </div>
+</section>
+
+<!-- EMERGENCY CONTACT SHEET -->
+<section class="page" id="emergency">
+  <div class="running-header">
+    <span>AI Family Command Center</span>
+    <span>Emergency Contact Sheet</span>
+  </div>
+
+  <div class="section-header">
+    <span class="section-num">Section 09</span>
+    <h2 class="section-title">Emergency Contact Sheet</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <p class="lead">Critical information at your fingertips when you need it most. Post this sheet on your fridge and save digitally for quick access during emergencies.</p>
+
+  <div class="callout mb-15" style="background: #FFEBEE; border-color: #C62828;">
+    <div class="callout-label" style="color: #C62828;">Emergency Preparedness</div>
+    <p>Complete this section completely and review quarterly. Store a copy in your car, wallet, and give one to each designated emergency contact.</p>
+  </div>
+
+  <div class="two-col mb-15">
+    <div class="template-box">
+      <div class="template-header">
+        <span class="template-title">Household Information</span>
+      </div>
+      <table class="data-table">
+        <tr><td class="bold">Home Address:</td><td></td></tr>
+        <tr><td class="bold">Home Phone:</td><td></td></tr>
+        <tr><td class="bold">Primary Cell:</td><td></td></tr>
+        <tr><td class="bold">Secondary Cell:</td><td></td></tr>
+      </table>
+    </div>
+
+    <div class="template-box">
+      <div class="template-header">
+        <span class="template-title">Family Members</span>
+      </div>
+      <table class="data-table">
+        <tr><td class="bold">Name:</td><td></td></tr>
+        <tr><td class="bold">DOB:</td><td></td></tr>
+        <tr><td class="bold">Medical Conditions:</td><td></td></tr>
+        <tr><td class="bold">Medications:</td><td></td></tr>
+        <tr><td class="bold">Allergies:</td><td></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <h3 style="font-size: 12pt; margin: 0 0 10px;">Emergency Contacts</h3>
+
+  <div class="template-box">
+    <table class="data-table">
+      <tr>
+        <th>Name</th>
+        <th>Relationship</th>
+        <th>Phone</th>
+        <th>Can Help With</th>
+      </tr>
+      <tr><td></td><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td></tr>
+      <tr><td></td><td></td><td></td><td></td></tr>
+    </table>
+  </div>
+
+  <h3 style="font-size: 12pt; margin: 15px 0 10px;">Important Service Numbers</h3>
+
+  <div class="content-grid">
+    <div class="template-box">
+      <div class="bold" style="margin-bottom: 5px;">Emergency Services</div>
+      <div>Police/Fire/Ambulance: <strong>911</strong></div>
+      <div>Poison Control: 1-800-222-1222</div>
+      <div>Suicide Hotline: 988</div>
+    </div>
+    <div class="template-box">
+      <div class="bold" style="margin-bottom: 5px;">Healthcare</div>
+      <div>Primary Doctor: ____________</div>
+      <div>Dentist: ____________</div>
+      <div>Pediatrician: ____________</div>
+    </div>
+    <div class="template-box">
+      <div class="bold" style="margin-bottom: 5px;">Utilities</div>
+      <div>Electric Co: ____________</div>
+      <div>Gas Co: ____________</div>
+      <div>Water: ____________</div>
+    </div>
+    <div class="template-box">
+      <div class="bold" style="margin-bottom: 5px;">Insurance</div>
+      <div>Health: ____________</div>
+      <div>Auto: ____________</div>
+      <div>Home: ____________</div>
+    </div>
+  </div>
+
+  <div class="running-footer">
+    <span>AI Family Command Center</span>
+    <span>13</span>
+  </div>
+</section>
+
+<!-- SUNDAY RESET ROUTINE -->
+<section class="page" id="sunday-reset">
+  <div class="running-header">
+    <span>AI Family Command Center</span>
+    <span>Sunday Reset Routine</span>
+  </div>
+
+  <div class="section-header">
+    <span class="section-num">Section 10</span>
+    <h2 class="section-title">Sunday Reset Routine</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <p class="lead">Start every week strong with a proven reset routine. This systematic approach prepares your home and family for the week ahead.</p>
+
+  <h3 style="font-size: 12pt; margin: 0 0 10px;">Morning Reset (1 hour)</h3>
+
+  <div class="template-box mb-15">
+    <div class="two-col">
+      <div>
+        <div class="template-label">Home Check</div>
+        <ul class="checklist">
+          <li>Make all beds</li>
+          <li>Tidy bedrooms</li>
+          <li>Start laundry</li>
+          <li>Wipe down bathrooms</li>
+        </ul>
+      </div>
+      <div>
+        <div class="template-label">Kitchen Reset</div>
+        <ul class="checklist">
+          <li>Clean out fridge</li>
+          <li>Wipe counters</li>
+          <li>Check trash/recycling</li>
+          <li>Load/run dishwasher</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <h3 style="font-size: 12pt; margin: 0 0 10px;">Planning Block (30 minutes)</h3>
+
+  <div class="template-box mb-15">
+    <ul class="checklist">
+      <li><strong>Calendar Review:</strong> Check all schedules for the week</li>
+      <li><strong>Meal Planning:</strong> Plan dinners for the week</li>
+      <li><strong>Grocery List:</strong> Create shopping list based on meals</li>
+      <li><strong>Chore Assignment:</strong> Set up weekly chore chart</li>
+      <li><strong>Prep List:</strong> Note any prep needed for the week</li>
+    </ul>
+  </div>
+
+  <h3 style="font-size: 12pt; margin: 0 0 10px;">Afternoon/Evening Reset (optional)</h3>
+
+  <div class="template-box">
+    <ul class="checklist">
+      <li><strong>Backpacks Ready:</strong> Check and restock school bags</li>
+      <li><strong>Clothes Laid Out:</strong> Pick out clothes for Monday</li>
+      <li><strong>Work Bags:</strong> Have bags ready by the door</li>
+      <li><strong>Family Time:</strong> 30 minutes of quality family activity</li>
+      <li><strong>Early to Bed:</strong> Get kids to bed 15 min early</li>
+    </ul>
+  </div>
+
+  <div class="ai-prompt mt-15">
+    <span class="ai-prompt-label">AI Week Prep Assistant</span>
+    I'm doing my Sunday reset. Help me create a customized prep list for this week:
+
+    Our schedule: [INSERT UPCOMING WEEK'S EVENTS]
+    Meals I want to make: [LIST DINNER IDEAS]
+    Any special occasions or deadlines: [MENTION IF ANY]
+
+    Give me:
+    1. A prioritized to-do list for today
+    2. What to batch prep for the week
+    3. Any items to delegate to family members
+    4. Quick wins to save time
+  </div>
+
+  <div class="running-footer">
+    <span>AI Family Command Center</span>
+    <span>14</span>
+  </div>
+</section>
+
+<!-- SUNDAY RESET CONTINUED -->
+<section class="page" id="sunday-reset-2">
+  <div class="running-header">
+    <span>AI Family Command Center</span>
+    <span>Sunday Reset - Templates</span>
+  </div>
+
+  <h3 style="font-size: 12pt; margin: 0 0 10px;">Weekly Reset Checklist</h3>
+
+  <div class="template-box">
+    <div class="template-label">THIS WEEK'S FOCUS: ____________________</div>
+    <div class="template-label" style="margin-top: 10px;">Date: ____________________</div>
+
+    <table class="data-table" style="margin-top: 10px;">
+      <tr>
+        <th style="width: 50%;">Task</th>
+        <th>Assigned To</th>
+        <th style="width: 60px;">Done</th>
+      </tr>
+      <tr><td>Bedrooms clean and beds made</td><td></td><td><input type="checkbox"></td></tr>
+      <tr><td>Bathrooms tidied</td><td></td><td><input type="checkbox"></td></tr>
+      <tr><td>Living areas picked up</td><td></td><td><input type="checkbox"></td></tr>
+      <tr><td>Kitchen deep cleaned</td><td></td><td><input type="checkbox"></td></td></tr>
+      <tr><td>Fridge cleaned out</td><td></td><td><input type="checkbox"></td></tr>
+      <tr><td>Laundry complete</td><td></td><td><input type="checkbox"></td></tr>
+      <tr><td>Groceries purchased</td><td></td><td><input type="checkbox"></td></tr>
+      <tr><td>Backpacks packed</td><td></td><td><input type="checkbox"></td></tr>
+      <tr><td>Clothes laid out for Monday</td><td></td><td><input type="checkbox"></td></tr>
+      <tr><td>Calendar reviewed</td><td></td><td><input type="checkbox"></td></tr>
+      <tr><td>Meal plan confirmed</td><td></td><td><input type="checkbox"></td></tr>
+      <tr><td>Chore chart updated</td><td></td><td><input type="checkbox"></td></tr>
+    </table>
+  </div>
+
+  <h3 style="font-size: 12pt; margin: 15px 0 10px;">90-Day Master Reset Checklist</h3>
+  <p class="muted sm mb-10">Complete these monthly/quarterly for a truly organized home.</p>
+
+  <div class="template-box">
+    <table class="data-table">
+      <tr><th>Task</th><th>Frequency</th><th>Last Done</th><th>Next Due</th></tr>
+      <tr><td>Deep clean oven</td><td>Monthly</td><td></td><td></td></tr>
+      <tr><td>Clean refrigerator</td><td>Monthly</td><td></td><td></td></tr>
+      <tr><td>Wash windows</td><td>Quarterly</td><td></td><td></td></tr>
+      <tr><td>Vacuum furniture</td><td>Monthly</td><td></td><td></td></tr>
+      <tr><td>Clean garage/basement</td><td>Quarterly</td><td></td><td></td></tr>
+      <tr><td>Update emergency contacts</td><td>Quarterly</td><td></td><td></td></tr>
+      <tr><td>Review insurance policies</td><td>Annually</td><td></td><td></td></tr>
+      <tr><td>Medical checkups scheduled</td><td>Annually</td><td></td><td></td></tr>
+    </table>
+  </div>
+
+  <div class="conclusion">
+    <h3>Your Family Command Center</h3>
+    <p>Congratulations on taking control of your household! Remember: progress over perfection. Start with one section, master it, then move to the next. Within a month, you'll notice less stress and more quality time with your family.</p>
+  </div>
+
+  <div class="callout mt-15">
+    <div class="callout-label">Final Reminder</div>
+    <p>The best planning system is the one you'll actually use. Customize these templates to fit your family's unique needs. Review and adjust monthly. You've got this!</p>
+  </div>
+
+  <div class="running-footer">
+    <span>AI Family Command Center</span>
+    <span>15</span>
+  </div>
+</section>
+
+</body>
+</html>
